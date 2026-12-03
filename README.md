@@ -31,20 +31,52 @@ The program uses a curvature-contour length parameterization in order to describ
 
 ### Executing program
 #### 1. Extract video frames
-Open the directory for the first pipeline: `cd sam2_folder_for_video_prediction`
-Extract frames from the video: `bash extract_frames.sh /path/to/frames /path/to/video.avi`
-Or Extract frames from multiple videos: `bash extract_frames.sh /path/to/frames video1.avi video2.avi`
-The extracted frames are saved as numbered JPEG images in a separate subdirectory for each video.
+Open the directory for the first pipeline: `cd sam2_folder_for_video_prediction`  
+Extract frames from the video: `bash extract_frames.sh /path/to/frames /path/to/video.avi`  
+Or Extract frames from multiple videos: `bash extract_frames.sh /path/to/frames video1.avi video2.avi`  
+The extracted frames are saved as numbered JPEG images in a separate subdirectory for each video.<br>
 #### 2. Generate intial droplet segmentation masks. 
 Update the parameters in main() function of script_for_initial_predictions.py 
-*aviFiles: path to experimental video data 
-*outputDirectory: location to store initial predictions
-*sam2_checkpoint: path to SAM2 model checkpoints (see Step 8 of Installing)
-*model_cfd: corresponding SAM2 model configuration 
-*n: frame sampling interval (default set to 50)
-Execute the script: `python script_for_initial_predictions.py`
-This outputs Pickle files containing RLE masks. 
+* aviFiles: path to experimental video data 
+* outputDirectory: location to store initial predictions
+* sam2_checkpoint: path to SAM2 model checkpoints (see Step 8 of Installing)
+* model_cfd: corresponding SAM2 model configuration 
+* n: frame sampling interval (default set to 50)
+
+Execute the script: `python script_for_initial_predictions.py`  
+This outputs Pickle files containing RLE masks.
 
 #### 3. Detect, track, and measure droplets
+`consolidated_droplet_workflow.py` combines droplet segmentation, tracking, geometric feature extraction, and visualization.  
+Configure the YAML file with the appropriate data input paths, segmentation parameters, model settings, and output directories.  
+Execute the script: `python consolidated_droplet_workflow.py --config config.yaml`  
+A general overview of this script's operations:  
+* Loads initial droplet segmentation masks
+* Initializes the SAM2 video predictor
+* Divides the video into processing windows
+* Propagates the droplet masks across consecutive frames
+* Merges overlapping prompts and reconstructs consistent droplet identities
+* Extracts geometric features from each droplet mask
+* Generates an annotated visualization of the droplets
+
+The main output is: blob_features.parquet.  
+This contains droplet information across video frames, such as trajectory data, geometric properties, and segmentation mask information. 
 #### 4. Perform error detection
+Open the directory for the second pipline: `cd ../heuristics_for_error_detection`  
+Execute the error detection pipeline using the parquet file from step 3 and the image frames from step 1. 
+```
+python droplet_analysis_pipeline.py \
+    --input /path/to/blob_features.parquet \
+    --image-dir /path/to/frames/video \
+    --output-dir /path/to/analysis_output \
+    --pixel-to-micron 2.46
+```
+A general overview of this script's operations:
+* Removes trajectories that are below minimum geometric or duration requirements
+* Evaluates image sharpness, constrast, and edge gradients for each droplet
+* Applies filtering criteria to identify poorly focused or unreliable droplets
+* Evaluates consistency, focus stability, area variation, and potential occlusion or breakup events.
+
+The main outputs are: filtered_conservative.parquet, filtered_balanced.parquet, final_filtered_droplets.parquet  
+For experiments involving multiple videos, consolidate_parquet.py can optionally be used to combine datasets while preserving unique droplet trajectory identifiers.
 #### 5. Perform curvature analysis
