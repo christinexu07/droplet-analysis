@@ -20,9 +20,16 @@ The program uses a curvature-contour length parameterization in order to describ
 * Unknowns: Exact required RAM, GPU memory, and disk space for processing high-speed video data 
 
 ### Installing
-
-* How/where to download your program
-* Any modifications needed to be made to files/folders
+1. Download and extract the repository ZIP file from Github. Navigate to the repository in your IDE using 'cd droplet-analysis'
+2. Recommended step: Create a Python virtual environment to download libraries and dependencies to: 'python -m venv .venv\n source .venv/bin/activate'
+3. Install the PyTorch version compatible with your system. ([Installation guide]([url](https://pytorch.org/get-started/locally/)))
+4. Install SAM2
+5. Install remaining dependences using: 'pip install -r requirements. txt'
+6. Install FFmpeg: 'sudo apt update\nsudo apt install ffmpeg'
+7. Download the SAM2 model checkpoints 'cd sam2/checkpoints
+bash download_ckpts.sh
+cd ../..'
+8. 
 
 ### Executing program
 
