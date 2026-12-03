@@ -41,11 +41,11 @@ The program uses a curvature-contour length parameterization in order to describ
 `source .venv/bin/activate`
 #### 1. Extract video frames
 Open the directory for the first pipeline: `cd sam2_folder_for_video_prediction`  
-Extract frames from the video: `bash extract_frames.sh /path/to/frames /path/to/video.avi`  
+Extract frames from experimental video: `bash extract_frames.sh /path/to/frames /path/to/video.avi`  
 Or extract frames from multiple videos: `bash extract_frames.sh /path/to/frames video1.avi video2.avi`  
 The extracted frames are saved as numbered JPEG images in a separate subdirectory for each video.<br>
 #### 2. Generate initial droplet segmentation masks. 
-Update the parameters in main() function of script_for_initial_predictions.py 
+Update the parameters in main() function of `script_for_initial_predictions.py` 
 * aviFiles: path to experimental video data 
 * outputDirectory: location to store initial predictions
 * sam2_checkpoint: path to SAM2 model checkpoints (see Step 8 of Installing)
@@ -114,8 +114,6 @@ This file contains time-resolved information on each droplet trajectory, includi
 
 ## Workflow Overview
 
-## Workflow Overview
-
 ```mermaid
 flowchart TD
     A([Experimental video])
@@ -146,3 +144,7 @@ flowchart TD
     class B,C,F,H,J script
     class A,D,E,G,I,K data
 ```
+## Things to add to this File
+* Clarify how to make the config files
+* Address limitations of the repository (especially which values and file paths are hard coded)
+* Computational resource requirements 
