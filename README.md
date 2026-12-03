@@ -114,27 +114,35 @@ This file contains time-resolved information on each droplet trajectory, includi
 
 ## Workflow Overview
 
+## Workflow Overview
+
 ```mermaid
 flowchart TD
-    A[Experimental Video]
+    A([Experimental video])
 
-    A --> B["Frame Extraction<br/>extract_frames.sh"]
-    A --> C["Initial Mask Generation<br/>script_for_initial_predictions.py"]
+    A --> B["extract_frames.sh"]
+    A --> C["script_for_initial_predictions.py"]
 
-    B --> D[JPEG Images]
-    C --> E[RLE Segmentation Masks]
+    B --> D([JPEG images])
+    C --> E([Initial segmentation masks])
 
-    D --> F["Droplet Detection and Tracking<br/>consolidated_droplet_workflow.py"]
+    D --> F["consolidated_droplet_workflow.py"]
     E --> F
 
-    F --> G[blob_features.parquet]
+    F --> G([blob_features.parquet])
 
-    G --> H["Error Detection<br/>droplet_analysis_pipeline.py"]
+    G --> H["droplet_analysis_pipeline.py"]
     D --> H
 
-    H --> I[final_filtered_droplets.parquet]
+    H --> I([final_filtered_droplets.parquet])
 
-    I --> J["Spectral Curvature Analysis<br/>spectral_curvature_processor.py"]
+    I --> J["spectral_curvature_processor.py"]
 
-    J --> K[curvature_results.h5]
+    J --> K([curvature_results.h5])
+
+    classDef script fill:#ddf4ff,stroke:#54aeff,color:#24292f
+    classDef data fill:#f6f8fa,stroke:#8c959f,color:#24292f
+
+    class B,C,F,H,J script
+    class A,D,E,G,I,K data
 ```
