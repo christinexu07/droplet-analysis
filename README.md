@@ -16,35 +16,46 @@ The program uses a curvature-contour length parameterization in order to describ
 
 ### Dependencies
 
-* Recommendem system: Python 3.10-3.12, Linux environment, Git
-* Unknowns: Exact required RAM, GPU memory, and disk space for processing high-speed video data 
+* Recommended system: Python 3.10-3.12, Linux environment, Git
+* NVIDIA GPU with CUDA support for SAM2
+* CUDA-compatible PyTorch Installation
+* FFmpeg for video frame extraction 
+* Exact required RAM, GPU memory, and disk space requirements have not been established
 
 ### Installing
-1. Download and extract the repository ZIP file from Github. Navigate to the repository in your IDE using `cd droplet-analysis-main`
+1. Download and extract the repository ZIP file from GitHub. Navigate to the repository in your IDE using `cd droplet-analysis-main`
 2. Recommended step: Create a Python virtual environment to download libraries and dependencies to:
 `python -m venv .venv`. Activate the virtual environment at the start of each new terminal session using `source .venv/bin/activate`
 3. In the virtual environment, install the PyTorch version compatible with your system. ([Installation guide](https://pytorch.org/get-started/locally/))
-5. In the virtual environment, install remaining dependences using: `pip install -r requirements.txt`. Requirements.txt automatically installs SAM2, so Git is required. 
-6. Install FFmpeg: `sudo apt update\nsudo apt install ffmpeg`. (This will not work for Windows environments.)
+5. In the virtual environment, install remaining dependencies using: `pip install -r requirements.txt`. Requirements.txt automatically installs SAM2, so Git is required. 
+6. Install FFmpeg:
+   ```bash
+   sudo apt update
+   sudo apt install ffmpeg
+   ```
 7. Download the SAM2 model checkpoints [sam2.1_hiera_tiny.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt) & [sam2.1_hiera_large.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt).
 8. Recommended step: Create a directory for the checkpoints within the repository's root directory `mkdir -p checkpoints` and move the downloaded .pt files in.
 
 ### Executing program
+#### 0. Activate virtual environment
+```bash
+source .venv/bin/activate
+```
 #### 1. Extract video frames
 Open the directory for the first pipeline: `cd sam2_folder_for_video_prediction`  
 Extract frames from the video: `bash extract_frames.sh /path/to/frames /path/to/video.avi`  
-Or Extract frames from multiple videos: `bash extract_frames.sh /path/to/frames video1.avi video2.avi`  
+Or extract frames from multiple videos: `bash extract_frames.sh /path/to/frames video1.avi video2.avi`  
 The extracted frames are saved as numbered JPEG images in a separate subdirectory for each video.<br>
-#### 2. Generate intial droplet segmentation masks. 
+#### 2. Generate initial droplet segmentation masks. 
 Update the parameters in main() function of script_for_initial_predictions.py 
 * aviFiles: path to experimental video data 
 * outputDirectory: location to store initial predictions
 * sam2_checkpoint: path to SAM2 model checkpoints (see Step 8 of Installing)
-* model_cfd: corresponding SAM2 model configuration 
+* model_cfg: corresponding SAM2 model configuration 
 * n: frame sampling interval (default set to 50)
 
 Execute the script: `python script_for_initial_predictions.py`  
-This outputs Pickle files containing RLE masks.
+This outputs pickle files containing RLE masks, which are used in Step 3. 
 
 #### 3. Detect, track, and measure droplets
 `consolidated_droplet_workflow.py` combines droplet segmentation, tracking, geometric feature extraction, and visualization.  
@@ -62,8 +73,8 @@ A general overview of this script's operations:
 The main output is: blob_features.parquet.  
 This contains droplet information across video frames, such as trajectory data, geometric properties, and segmentation mask information. 
 #### 4. Perform error detection
-Open the directory for the second pipline: `cd ../heuristics_for_error_detection`  
-Execute the error detection pipeline using the parquet file from step 3 and the image frames from step 1. 
+Open the directory for the second pipeline: `cd ../heuristics_for_error_detection`  
+Execute the error detection pipeline using the Parquet file from step 3 and the image frames from step 1. 
 ```
 python droplet_analysis_pipeline.py \
     --input /path/to/blob_features.parquet \
@@ -73,15 +84,15 @@ python droplet_analysis_pipeline.py \
 ```
 A general overview of this script's operations:
 * Removes trajectories that are below minimum geometric or duration requirements
-* Evaluates image sharpness, constrast, and edge gradients for each droplet
+* Evaluates image sharpness, contrast, and edge gradients for each droplet
 * Applies filtering criteria to identify poorly focused or unreliable droplets
 * Evaluates consistency, focus stability, area variation, and potential occlusion or breakup events.
 
-The main outputs are: `filtered_conservative.parquet`, `filtered_balanced.parquet`, and `final_filtered_droplets.parquet`  
+The main outputs are: `filtered_conservative.parquet`, `filtered_balanced.parquet`, and `final_filtered_droplets.parquet`. The conservative file uses stricter quality criteria, and the balanced file uses less restrictive criteria. The final file is a copy of the conservative dataset.   
 For experiments involving multiple videos, `consolidate_parquet.py` can be used to combine datasets.
 #### 5. Perform curvature analysis  
 Open the directory for the third pipeline: `cd ../droplet_analyses_claude`  
-Execute the curvature analysis pipline using the filtered droplet parquet file from step 4. 
+Execute the curvature analysis pipeline using the filtered droplet parquet file from step 4. 
 ```
 python spectral_curvature_processor.py \
     /path/to/analysis_output/final_filtered_droplets.parquet \
@@ -92,6 +103,12 @@ python spectral_curvature_processor.py \
     --frame-rate 800 \
     --workers 12
 ```
+Parameter reference:  
+* lambda-cut: spectral smoothing cutoff wavelength (micrometers)
+* n-resample: number of uniformly spaced contour samples
+* pixel-size: spatial calibration (micrometers/pixel)
+* frame-rate: experimental frame rate (fps)
+* workers: number of parallel processing workers  
 These parameters should be changed according to computational resources and experimental conditions.  
 The main output is: `curvature_results.h5`  
-This file contains information on each droplet trajectory, including frame numbers, local curvature distributions, equivalent droplet radii, droplet areas and perimeters, centroid positions, etc. 
+This file contains time-resolved information on each droplet trajectory, including frame numbers, time vectors, local curvature distributions, Fourier mode amplitudes and phases, equivalent droplet radii, droplet areas and perimeters, centroid positions, and orientation measurements. 
