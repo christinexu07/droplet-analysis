@@ -29,7 +29,7 @@ The program uses a curvature-contour length parameterization in order to describ
 3. In the virtual environment, install the PyTorch version compatible with your system. ([Installation guide](https://pytorch.org/get-started/locally/))
 5. In the virtual environment, install remaining dependencies using: `pip install -r requirements.txt`. Requirements.txt automatically installs SAM2, so Git is required. 
 6. Install FFmpeg:
-   ```bash
+   ```
    sudo apt update
    sudo apt install ffmpeg
    ```
@@ -38,9 +38,7 @@ The program uses a curvature-contour length parameterization in order to describ
 
 ### Executing program
 #### 0. Activate virtual environment
-```bash
-source .venv/bin/activate
-```
+`source .venv/bin/activate`
 #### 1. Extract video frames
 Open the directory for the first pipeline: `cd sam2_folder_for_video_prediction`  
 Extract frames from the video: `bash extract_frames.sh /path/to/frames /path/to/video.avi`  
@@ -88,7 +86,7 @@ A general overview of this script's operations:
 * Applies filtering criteria to identify poorly focused or unreliable droplets
 * Evaluates consistency, focus stability, area variation, and potential occlusion or breakup events.
 
-The main outputs are: `filtered_conservative.parquet`, `filtered_balanced.parquet`, and `final_filtered_droplets.parquet`. The conservative file uses stricter quality criteria, and the balanced file uses less restrictive criteria. The final file is a copy of the conservative dataset.   
+The main outputs are: `filtered_conservative.parquet`, `filtered_balanced.parquet`, and `final_filtered_droplets.parquet`. The conservative file uses stricter quality criteria, and the balanced file uses less restrictive criteria. The final file is a copy of the conservative dataset.   <br>
 For experiments involving multiple videos, `consolidate_parquet.py` can be used to combine datasets.
 #### 5. Perform curvature analysis  
 Open the directory for the third pipeline: `cd ../droplet_analyses_claude`  
@@ -109,6 +107,34 @@ Parameter reference:
 * pixel-size: spatial calibration (micrometers/pixel)
 * frame-rate: experimental frame rate (fps)
 * workers: number of parallel processing workers  
-These parameters should be changed according to computational resources and experimental conditions.  
+
+These parameters should be changed according to computational resources and experimental conditions.  <br>
 The main output is: `curvature_results.h5`  
 This file contains time-resolved information on each droplet trajectory, including frame numbers, time vectors, local curvature distributions, Fourier mode amplitudes and phases, equivalent droplet radii, droplet areas and perimeters, centroid positions, and orientation measurements. 
+
+## Workflow Overview
+
+```mermaid
+flowchart TD
+    A[Experimental Video]
+
+    A --> B["Frame Extraction<br/>extract_frames.sh"]
+    A --> C["Initial Mask Generation<br/>script_for_initial_predictions.py"]
+
+    B --> D[JPEG Images]
+    C --> E[RLE Segmentation Masks]
+
+    D --> F["Droplet Detection and Tracking<br/>consolidated_droplet_workflow.py"]
+    E --> F
+
+    F --> G[blob_features.parquet]
+
+    G --> H["Error Detection<br/>droplet_analysis_pipeline.py"]
+    D --> H
+
+    H --> I[final_filtered_droplets.parquet]
+
+    I --> J["Spectral Curvature Analysis<br/>spectral_curvature_processor.py"]
+
+    J --> K[curvature_results.h5]
+```
