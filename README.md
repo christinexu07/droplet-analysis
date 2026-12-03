@@ -77,6 +77,21 @@ A general overview of this script's operations:
 * Applies filtering criteria to identify poorly focused or unreliable droplets
 * Evaluates consistency, focus stability, area variation, and potential occlusion or breakup events.
 
-The main outputs are: filtered_conservative.parquet, filtered_balanced.parquet, final_filtered_droplets.parquet  
-For experiments involving multiple videos, consolidate_parquet.py can optionally be used to combine datasets while preserving unique droplet trajectory identifiers.
-#### 5. Perform curvature analysis
+The main outputs are: `filtered_conservative.parquet`, `filtered_balanced.parquet`, and `final_filtered_droplets.parquet`  
+For experiments involving multiple videos, `consolidate_parquet.py` can be used to combine datasets while preserving unique droplet trajectory identifiers.  
+#### 5. Perform curvature analysis  
+Open the directory for the third pipeline: `cd ../droplet_analyses_claude`  
+Execute the curvature analysis pipline using the filtered droplet parquet file from step 4. 
+```
+python spectral_curvature_processor.py \
+    /path/to/analysis_output/final_filtered_droplets.parquet \
+    --output curvature_results.h5 \
+    --lambda-cut 16.0 \
+    --n-resample 64 \
+    --pixel-size 2.46 \
+    --frame-rate 800 \
+    --workers 12
+```
+These parameters should be changed according to computational resources and experimental conditions.  
+The main output is: `curvature_results.h5`  
+This file contains information on each droplet trajectory, including frame numbers, local curvature distributions, equivalent droplet radii, droplet areas and perimeters, centroid positions, etc. 
