@@ -3,9 +3,9 @@
 A Python-based program for detecting, tracking, and characterizing dense emulsion droplets in planar extensional flows from high-speed experimental video data. 
 
 ## Description
-The Repository is organized into three processing piplines: 
+The repository is organized into three processing piplines: 
 ### 1. Droplet Detection and Tracking (sam2_folder_for_video_prediction/):
-This project uses Meta's Segment Anything Model 2 (SAM2) to identify individual droplets at certain frame intervals, generate segmentation masks, and track their movement across many frames. 
+This project uses Meta's Segment Anything Model 2 (SAM2) to identify individual droplets at every 50th frame, generate segmentation masks, and track their movement across the following frames. 
 From the segmentation masks, the program can extract geometric data such as droplet area, perimeter, centroid, solidity, etc. 
 ### 2. Error Detection (heuristics_for_error_detection/):
 A collection of heuristic quality-control algorithms evaluate output masks to avoid inclusion of erroneous or out-of-focus objects detected by the SAM2 pipeline.
@@ -20,17 +20,31 @@ The program uses a curvature-contour length parameterization in order to describ
 * Unknowns: Exact required RAM, GPU memory, and disk space for processing high-speed video data 
 
 ### Installing
-1. Download and extract the repository ZIP file from Github. Navigate to the repository in your IDE using `cd droplet-analysis`
+1. Download and extract the repository ZIP file from Github. Navigate to the repository in your IDE using `cd droplet-analysis-main`
 2. Recommended step: Create a Python virtual environment to download libraries and dependencies to:
 `python -m venv .venv`. Activate the virtual environment at the start of each new terminal session using `source .venv/bin/activate`
-3. Install the PyTorch version compatible with your system. ([Installation guide](https://pytorch.org/get-started/locally/))
-5. Install remaining dependences using: `pip install -r requirements. txt`
-6. Install FFmpeg: `sudo apt update\nsudo apt install ffmpeg`. This will not work for Windows environments.
-7. Download the SAM2 model checkpoints [sam2.1_hiera_tiny.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt) & [sam2.1_hiera_large.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt)
+3. In the virtual environment, install the PyTorch version compatible with your system. ([Installation guide](https://pytorch.org/get-started/locally/))
+5. In the virtual environment, install remaining dependences using: `pip install -r requirements.txt`. Requirements.txt automatically installs SAM2, so Git is required. 
+6. Install FFmpeg: `sudo apt update\nsudo apt install ffmpeg`. (This will not work for Windows environments.)
+7. Download the SAM2 model checkpoints [sam2.1_hiera_tiny.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt) & [sam2.1_hiera_large.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt).
+8. Recommended step: Create a directory for the checkpoints within the repository's root directory `mkdir -p checkpoints` and move the downloaded .pt files in.
 
 ### Executing program
+#### 1. Extract video frames
+Open the directory for the first pipeline: `cd sam2_folder_for_video_prediction`
+Extract frames from the video: `bash extract_frames.sh /path/to/frames /path/to/video.avi`
+Or Extract frames from multiple videos: `bash extract_frames.sh /path/to/frames video1.avi video2.avi`
+The extracted frames are saved as numbered JPEG images in a separate subdirectory for each video.
+#### 2. Generate intial droplet segmentation masks. 
+Update the parameters in main() function of script_for_initial_predictions.py 
+*aviFiles: path to experimental video data 
+*outputDirectory: location to store initial predictions
+*sam2_checkpoint: path to SAM2 model checkpoints (see Step 8 of Installing)
+*model_cfd: corresponding SAM2 model configuration 
+*n: frame sampling interval (default set to 50)
+Execute the script: `python script_for_initial_predictions.py`
+This outputs Pickle files containing RLE masks. 
 
-* How to run the program
-* Step-by-step bullets
-```
-code blocks for commands
+#### 3. Detect, track, and measure droplets
+#### 4. Perform error detection
+#### 5. Perform curvature analysis
