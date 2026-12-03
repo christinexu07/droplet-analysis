@@ -10,13 +10,14 @@ From the segmentation masks, the program can extract geometric data such as drop
 ### 2. Error Detection (heuristics_for_error_detection/):
 A collection of heuristic quality-control algorithms evaluate output masks to avoid inclusion of erroneous or out-of-focus objects detected by the SAM2 pipeline.
 ### 3. Curvature Analysis (droplet_analyses_claude/):
+The program uses a curvature-contour length parameterization in order to describe the dynamics of droplet contours. This includes a smoothing pipeline and a Fourier decomposition of the curvature-contour length data to further reduce the dimensionality of the problem. 
 
 ## Getting Started
 
 ### Dependencies
 
-* Describe any prerequisites, libraries, OS version, etc., needed before installing program.
-* ex. Windows 10
+* Recommendem system: Python 3.10-3.12, Linux environment, Git
+* Unknowns: Exact required RAM, GPU memory, and disk space for processing high-speed video data 
 
 ### Installing
 
