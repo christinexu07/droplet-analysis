@@ -1,14 +1,14 @@
 # Droplet Analysis
 
-A Python-based program for detecting, tracking, and characterizing dense emulsion droplets in planar extensional flows from high-speed experimental video data. 
+A Python-based program for detecting, tracking, and characterizing droplets in dense emulsions undergoing planar extensional flow using high-speed experimental video data. 
 
 ## Description
-The repository is organized into three processing piplines: 
+The repository is organized into three processing pipelines: 
 ### 1. Droplet Detection and Tracking (sam2_folder_for_video_prediction/):
-This project uses Meta's Segment Anything Model 2 (SAM2) to identify individual droplets at every 50th frame, generate segmentation masks, and track their movement across the following frames. 
-From the segmentation masks, the program can extract geometric data such as droplet area, perimeter, centroid, solidity, etc. 
+This project uses Meta's Segment Anything Model 2 (SAM2) to identify individual droplets at every 50th frame, generate segmentation masks, and track their movement across subsequent frames. 
+From these segmentation masks, the program extracts geometric data such as droplet area, perimeter, centroid, and solidity.
 ### 2. Error Detection (heuristics_for_error_detection/):
-A collection of heuristic quality-control algorithms evaluate output masks to avoid inclusion of erroneous or out-of-focus objects detected by the SAM2 pipeline.
+A collection of heuristic quality-control algorithms evaluates the segmentation masks to exclude erroneous or out-of-focus objects detected by the SAM2 pipeline.
 ### 3. Curvature Analysis (droplet_analyses_claude/):
 The program uses a curvature-contour length parameterization in order to describe the dynamics of droplet contours. This includes a smoothing pipeline and a Fourier decomposition of the curvature-contour length data to further reduce the dimensionality of the problem. 
 
@@ -48,7 +48,7 @@ This outputs Pickle files containing RLE masks.
 
 #### 3. Detect, track, and measure droplets
 `consolidated_droplet_workflow.py` combines droplet segmentation, tracking, geometric feature extraction, and visualization.  
-Configure the YAML file with the appropriate data input paths, segmentation parameters, model settings, and output directories.  
+Configure a YAML file using `python generate_configs.py` with the appropriate data input paths, segmentation parameters, model settings, and output directories.  
 Execute the script: `python consolidated_droplet_workflow.py --config config.yaml`  
 A general overview of this script's operations:  
 * Loads initial droplet segmentation masks
@@ -78,7 +78,7 @@ A general overview of this script's operations:
 * Evaluates consistency, focus stability, area variation, and potential occlusion or breakup events.
 
 The main outputs are: `filtered_conservative.parquet`, `filtered_balanced.parquet`, and `final_filtered_droplets.parquet`  
-For experiments involving multiple videos, `consolidate_parquet.py` can be used to combine datasets while preserving unique droplet trajectory identifiers.  
+For experiments involving multiple videos, `consolidate_parquet.py` can be used to combine datasets.
 #### 5. Perform curvature analysis  
 Open the directory for the third pipeline: `cd ../droplet_analyses_claude`  
 Execute the curvature analysis pipline using the filtered droplet parquet file from step 4. 
