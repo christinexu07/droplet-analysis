@@ -120,23 +120,23 @@ This file contains time-resolved information on each droplet trajectory, includi
 flowchart TD
     A([Experimental video])
 
-    A --> B["extract_frames.sh"]
-    A --> C["script_for_initial_predictions.py"]
+    A --> B["1. Frame Extraction<br/>extract_frames.sh"]
+    A --> C["2. Initial Mask Generation<br/>script_for_initial_predictions.py"]
 
     B --> D([JPEG images])
     C --> E([Initial segmentation masks])
 
-    D --> F["consolidated_droplet_workflow.py"]
+    D --> F["3. Droplet Detection and Tracking<br/>consolidated_droplet_workflow.py"]
     E --> F
 
     F --> G([blob_features.parquet])
 
-    G --> H["droplet_analysis_pipeline.py"]
+    G --> H["4. Error Detection<br/>droplet_analysis_pipeline.py"]
     D --> H
 
     H --> I([final_filtered_droplets.parquet])
 
-    I --> J["spectral_curvature_processor.py"]
+    I --> J["5. Spectral Curvature Analysis<br/>spectral_curvature_processor.py"]
 
     J --> K([curvature_results.h5])
 
