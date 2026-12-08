@@ -151,7 +151,3 @@ flowchart TD
     class B,C,F,H,J script
     class A,D,E,G,I,K data
 ```
-## Things to add to this File
-* Clarify how to make the config files
-* Address limitations of the repository (especially which values and file paths are hard coded)
-* Computational resource requirements 
