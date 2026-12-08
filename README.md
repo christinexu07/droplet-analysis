@@ -57,8 +57,15 @@ This outputs pickle files containing RLE masks, which are used in Step 3.
 
 #### 3. Detect, track, and measure droplets
 `consolidated_droplet_workflow.py` combines droplet segmentation, tracking, geometric feature extraction, and visualization.  
-Configure a YAML file using `python generate_configs.py` with the appropriate data input paths, segmentation parameters, model settings, and output directories.  
-Execute the script: `python consolidated_droplet_workflow.py --config config.yaml`  
+Obtain a config.yaml file using: `python consolidated_droplet_workflow.py --save_config_template template_config.yaml`. Processing settings can be changed in this file, and the following file paths must be changed. 
+```
+paths:
+  video_dir: /path/to/extracted/jpeg/frames
+  pkl_dir: /path/to/initial/predictions
+  output_dir: /path/to/analysis/results
+```
+If running multiple videos, use generate_configs.py with the template_config file to generate config files for each video.  
+Execute the script: `python consolidated_droplet_workflow.py --config path/to/config/file`  
 A general overview of this script's operations:  
 * Loads initial droplet segmentation masks
 * Initializes the SAM2 video predictor
