@@ -101,7 +101,7 @@ Execute the curvature analysis pipeline using the filtered droplet parquet file 
 ```
 python spectral_curvature_processor.py \
     /path/to/analysis_output/final_filtered_droplets.parquet \
-    --output curvature_results.h5 \
+    --output /path/to/analysis_output/curvature_results.h5
     --lambda-cut 16.0 \
     --n-resample 64 \
     --pixel-size 2.46 \
